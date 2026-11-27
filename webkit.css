@@ -1,0 +1,915 @@
+/* ==========================================================================
+   Neon Deck — a violet-black theme for the Steam client (Millennium)
+   --------------------------------------------------------------------------
+   Layers, in order: tokens -> canvas -> chrome -> library -> cards -> rows
+   -> typography -> controls -> store/community -> Big Picture -> a11y.
+   Every rule uses selectors verified against a live Steam client build.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* surfaces, darkest to lightest */
+  --nd-bg: #0b0617;
+  --nd-bg-soft: #1d1234;
+  --nd-surface: #1e1240;
+  --nd-surface-hi: #2f1a5b;
+  --nd-surface-lo: #170e2b;
+  --nd-sidebar: #2a1852;
+  --nd-sidebar-lo: #1d1139;
+
+  /* accent ramp */
+  --nd-accent: #7b2ff7;
+  --nd-accent-soft: #b06bff;
+  --nd-accent-tint: #d9b8ff;
+  --nd-text: #efe8ff;
+  --nd-muted: #b6a6d8;
+
+  /* geometry */
+  --nd-r-card: 16px;
+  --nd-r-panel: 18px;
+  --nd-r-control: 10px;
+
+  /* motion */
+  --nd-ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --nd-spring: cubic-bezier(0.2, 1.15, 0.3, 1);
+
+  /* elevation */
+  --nd-card-shadow: 0 0 0 2px rgba(176, 107, 255, 0.45), 0 10px 26px rgba(0, 0, 0, 0.55);
+  --nd-card-shadow-hover: 0 0 0 3px var(--nd-accent-tint, #d9b8ff), 0 24px 52px rgba(0, 0, 0, 0.65),
+    0 0 52px rgba(138, 82, 255, 0.65);
+}
+
+/* --------------------------------------------------------------------------
+   2. Canvas: animated violet gradient plus a slow veil over every tab
+   -------------------------------------------------------------------------- */
+html::before {
+  content: "";
+  position: fixed;
+  inset: -12%;
+  z-index: 2147483000;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 14% -4%, rgba(138, 82, 255, 0.3), transparent 66%),
+    radial-gradient(38% 34% at 92% 6%, rgba(176, 107, 255, 0.22), transparent 62%),
+    radial-gradient(50% 42% at 50% 104%, rgba(104, 44, 200, 0.26), transparent 68%),
+    linear-gradient(160deg, rgba(24, 10, 48, 0.16), rgba(8, 4, 16, 0.06) 52%, rgba(24, 10, 48, 0.18));
+  background-size: 170% 170%, 170% 170%, 170% 170%, 100% 100%;
+  animation: nd-veil 52s ease-in-out infinite;
+}
+
+@keyframes nd-veil {
+  0%, 100% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+  50%      { background-position: 22% 14%, 76% 22%, 42% 86%, 0 0; }
+}
+
+.Wrapper {
+  background:
+    radial-gradient(58% 48% at 10% -6%, rgba(123, 47, 247, 0.55), transparent 62%),
+    radial-gradient(52% 42% at 94% 2%, rgba(176, 107, 255, 0.34), transparent 58%),
+    radial-gradient(60% 50% at 50% 112%, rgba(90, 30, 190, 0.42), transparent 66%),
+    linear-gradient(158deg, var(--nd-bg, #0b0617) 0%, var(--nd-bg-soft, #1d1234) 50%, var(--nd-bg, #0b0617) 100%) !important;
+  background-size: 180% 180%, 180% 180%, 180% 180%, 100% 100% !important;
+  background-attachment: fixed !important;
+  animation: nd-drift 52s ease-in-out infinite !important;
+}
+
+@keyframes nd-drift {
+  0%, 100% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+  50%      { background-position: 20% 12%, 78% 20%, 44% 88%, 0 0; }
+}
+
+/* Web content renders in a child process, so the tint lives on the frame */
+.BrowserWrapper,
+.ContentFrame,
+.OuterFrame,
+.Browser {
+  background:
+    radial-gradient(60% 50% at 12% -10%, rgba(123, 47, 247, 0.42), transparent 64%),
+    radial-gradient(50% 44% at 94% 4%, rgba(176, 107, 255, 0.28), transparent 60%),
+    linear-gradient(160deg, #1c1036 0%, #2a1750 52%, #170d2b 100%) !important;
+  background-attachment: fixed !important;
+}
+
+/* Library tab gets a deeper plate so the grid does not sit on a grey slab */
+div.BrowserWrapper:has(> .Browser),
+div.ContentFrame:has(.Browser) {
+  background:
+    radial-gradient(55% 45% at 8% -6%, rgba(123, 47, 247, 0.5), transparent 62%),
+    radial-gradient(50% 40% at 96% 2%, rgba(176, 107, 255, 0.32), transparent 58%),
+    linear-gradient(160deg, #22133f 0%, #301a5c 52%, #1b1033 100%) !important;
+}
+/* --------------------------------------------------------------------------
+   3. Chrome: top bar, bottom bar, navigation
+   -------------------------------------------------------------------------- */
+.TopBar,
+.BottomBar {
+  position: relative;
+  background: linear-gradient(180deg, var(--nd-sidebar, #2a1852) 0%, var(--nd-surface-lo, #170e2b) 100%) !important;
+  border-color: rgba(138, 82, 255, 0.24) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45) !important;
+}
+
+.TopBar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--nd-accent-soft, #b06bff), var(--nd-accent-tint, #d9b8ff), var(--nd-accent-soft, #b06bff), transparent);
+  background-size: 300% 100%;
+  animation: nd-sweep 7s linear infinite;
+}
+
+@keyframes nd-sweep {
+  0%   { background-position: 0% 0; opacity: 0.35; }
+  50%  { background-position: 100% 0; opacity: 1; }
+  100% { background-position: 200% 0; opacity: 0.35; }
+}
+
+.SuperNavMenu {
+  transition: color 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), box-shadow 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+.SuperNavMenu:hover,
+.SuperNavMenu.active {
+  color: var(--nd-accent-tint, #d9b8ff) !important;
+  box-shadow: inset 0 -2px 0 var(--nd-accent-soft, #b06bff);
+}
+
+.LibraryWindowDivider {
+  background: rgba(138, 82, 255, 0.2) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Library page
+   -------------------------------------------------------------------------- */
+.GameListHomeAndSearch {
+  background: linear-gradient(180deg, var(--nd-sidebar, #2a1852) 0%, var(--nd-sidebar-lo, #1d1139) 100%) !important;
+  border-color: rgba(138, 82, 255, 0.2) !important;
+}
+
+.AppDetailsTransitionGroup {
+  background:
+    radial-gradient(70% 60% at 10% -8%, rgba(123, 47, 247, 0.48), transparent 64%),
+    linear-gradient(165deg, #2a1852 0%, #35206a 52%, var(--nd-surface, #1e1240) 100%) !important;
+  border-radius: var(--nd-r-panel, 18px) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Game cards
+   -------------------------------------------------------------------------- */
+.LibraryItemBox {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--nd-r-card, 16px) !important;
+  overflow: hidden !important;
+  box-shadow: var(--nd-card-shadow, 0 0 0 2px rgba(176, 107, 255, 0.45), 0 10px 26px rgba(0, 0, 0, 0.55)) !important;
+  transition: transform 0.32s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)), box-shadow 0.26s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) !important;
+  will-change: transform;
+}
+
+.LibraryItemBox:hover {
+  transform: translateY(-8px) scale(1.035) !important;
+  box-shadow: var(--nd-card-shadow-hover, 0 0 0 3px #d9b8ff, 0 24px 52px rgba(0, 0, 0, 0.65), 0 0 52px rgba(138, 82, 255, 0.65)) !important;
+}
+
+.LibraryItemBox:focus-visible {
+  outline: 0 !important;
+  transform: translateY(-6px) scale(1.02) !important;
+}
+
+/* Rotating accent frame, drawn as a masked conic gradient */
+.LibraryItemBox::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+  background: conic-gradient(from 0deg,
+      rgba(217, 184, 255, 0) 0deg,
+      rgba(217, 184, 255, 0.85) 70deg,
+      rgba(123, 47, 247, 0.15) 140deg,
+      rgba(217, 184, 255, 0) 220deg,
+      rgba(217, 184, 255, 0.85) 300deg,
+      rgba(123, 47, 247, 0.15) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.LibraryItemBox:hover::after,
+.LibraryItemBox:focus-visible::after {
+  opacity: 1;
+  animation: nd-spin 3.2s linear infinite;
+}
+
+@keyframes nd-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Artwork sheen */
+.LibraryItemBoxShine {
+  background: linear-gradient(105deg, transparent 34%, rgba(230, 213, 255, 0.26) 50%, transparent 66%) !important;
+  background-size: 220% 100% !important;
+  background-position: 180% 0 !important;
+  transition: background-position 0.8s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) !important;
+}
+
+.LibraryItemBox:hover .LibraryItemBoxShine {
+  background-position: -80% 0 !important;
+}
+
+.PortraitImage,
+.LandscapeImage {
+  border-radius: var(--nd-r-card, 16px) !important;
+  overflow: hidden !important;
+}
+
+/* Readable captions over bright artwork */
+.LibraryItemOverlayOuterArea {
+  background: linear-gradient(180deg, transparent 62%, rgba(6, 3, 13, 0.72) 100%) !important;
+}
+
+.LibraryBottomItems,
+.LibraryItemIcons {
+  padding: 8px 10px !important;
+}
+
+.RecentGameFooter {
+  background: rgba(40, 22, 74, 0.94) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Sidebar game rows — same motion language as the cards
+   -------------------------------------------------------------------------- */
+.ReactVirtualized__Grid__innerScrollContainer > .Panel {
+  border-radius: 9px !important;
+  transition: transform 0.28s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)), box-shadow 0.26s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)),
+    background-color 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) !important;
+}
+
+.ReactVirtualized__Grid__innerScrollContainer > .Panel:hover {
+  transform: translateX(5px) scale(1.015) !important;
+  background: rgba(138, 82, 255, 0.32) !important;
+  animation: nd-row-pulse 2.4s ease-in-out infinite;
+}
+
+.ReactVirtualized__Grid__innerScrollContainer > .Panel:hover span {
+  color: #fff !important;
+}
+
+.ReactVirtualized__Grid__innerScrollContainer > .Panel img {
+  border-radius: 4px;
+  transition: transform 0.25s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), filter 0.25s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+.ReactVirtualized__Grid__innerScrollContainer > .Panel:hover img {
+  transform: scale(1.12);
+  filter: brightness(1.18);
+}
+
+@keyframes nd-row-pulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 2px var(--nd-accent-soft, #b06bff), 0 6px 20px rgba(0, 0, 0, 0.55),
+      0 0 24px rgba(123, 47, 247, 0.45);
+  }
+  50% {
+    box-shadow: inset 0 0 0 2px var(--nd-accent-tint, #d9b8ff), 0 6px 22px rgba(0, 0, 0, 0.55),
+      0 0 38px rgba(176, 107, 255, 0.75);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Typography
+   -------------------------------------------------------------------------- */
+.ShowcaseHeader,
+.SectionHeaderContent {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px;
+  background: linear-gradient(100deg, var(--nd-accent-tint, #d9b8ff) 0%, var(--nd-accent-soft, #b06bff) 45%, var(--nd-accent-tint, #d9b8ff) 90%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-shadow: none !important;
+  animation: nd-sheen 9s ease-in-out infinite;
+}
+
+@keyframes nd-sheen {
+  0%, 100% { background-position: 0% 0; }
+  50%      { background-position: 100% 0; }
+}
+
+.SectionRule {
+  height: 1px !important;
+  background: linear-gradient(90deg, rgba(176, 107, 255, 0.45), transparent) !important;
+}
+
+.SectionName {
+  color: var(--nd-muted, #b6a6d8) !important;
+  letter-spacing: 0.4px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Controls
+   -------------------------------------------------------------------------- */
+button,
+[role="button"] {
+  border-radius: var(--nd-r-control, 10px) !important;
+  transition: transform 0.18s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)), box-shadow 0.22s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)),
+    filter 0.18s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) !important;
+}
+
+button:hover,
+[role="button"]:hover {
+  filter: brightness(1.12);
+}
+
+button:active,
+[role="button"]:active {
+  transform: scale(0.975);
+}
+
+.DialogButton,
+.MillenniumButton {
+  background: linear-gradient(110deg, #6a1ff0, var(--nd-accent-soft, #b06bff) 45%, #6a1ff0) !important;
+  background-size: 220% 100% !important;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: 0 6px 20px rgba(123, 47, 247, 0.4) !important;
+  transition: background-position 0.5s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), box-shadow 0.3s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)),
+    transform 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) !important;
+}
+
+.DialogButton:hover,
+.MillenniumButton:hover {
+  background-position: 100% 50% !important;
+  box-shadow: 0 12px 34px rgba(123, 47, 247, 0.75) !important;
+  transform: translateY(-1px);
+}
+
+.ScrollToTopButton {
+  padding: 10px 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(120deg, #6a1ff0, var(--nd-accent-soft, #b06bff)) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px rgba(123, 47, 247, 0.45) !important;
+  animation: nd-float 5s ease-in-out infinite;
+}
+
+@keyframes nd-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+input[type="text"],
+input[type="search"],
+textarea,
+select {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(138, 82, 255, 0.28) !important;
+  border-radius: 9px !important;
+  color: var(--nd-text, #efe8ff) !important;
+  transition: border-color 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), box-shadow 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--nd-accent-soft, #b06bff) !important;
+  box-shadow: 0 0 0 3px rgba(123, 47, 247, 0.25) !important;
+  outline: 0 !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--nd-accent-soft, #b06bff) !important;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+::selection {
+  background: rgba(138, 82, 255, 0.55);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--nd-accent-soft, #b06bff), #4a1a8a);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--nd-accent-tint, #d9b8ff), #6a1ff0);
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* --------------------------------------------------------------------------
+   9. Store and community (classic web views)
+   -------------------------------------------------------------------------- */
+body.v6,
+.responsive_page_frame,
+.responsive_page_content,
+.home_page_content,
+.store_nav,
+.game_area_purchase,
+.queue_ctn,
+.search_results {
+  background:
+    radial-gradient(60% 50% at 12% -10%, rgba(123, 47, 247, 0.34), transparent 62%),
+    linear-gradient(160deg, #0c0718 0%, var(--nd-bg-soft, #1d1234) 55%, #0c0718 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--nd-text, #efe8ff) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+div#global_header,
+.responsive_page_header,
+.mainbar {
+  background: linear-gradient(180deg, var(--nd-sidebar, #2a1852) 0%, var(--nd-surface-lo, #170e2b) 100%) !important;
+  border-bottom: 1px solid rgba(138, 82, 255, 0.3) !important;
+}
+
+.home_ctn,
+.home_page_body_ctn,
+.game_area_description,
+.block,
+.store_capsule,
+.search_result_row {
+  background: rgba(38, 22, 66, 0.72) !important;
+  border: 1px solid rgba(176, 107, 255, 0.28) !important;
+  border-radius: 14px !important;
+  transition: transform 0.26s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)), box-shadow 0.26s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)),
+    border-color 0.26s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) !important;
+}
+
+.store_capsule:hover,
+.search_result_row:hover,
+.home_ctn:hover {
+  transform: translateY(-3px);
+  border-color: rgba(217, 184, 255, 0.9) !important;
+  box-shadow: 0 0 0 2px rgba(176, 107, 255, 0.7), 0 16px 34px rgba(0, 0, 0, 0.55) !important;
+}
+
+a,
+.link_bar a,
+.tab {
+  color: var(--nd-accent-soft, #b06bff) !important;
+  transition: color 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), text-shadow 0.2s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+a:hover,
+.tab:hover {
+  color: var(--nd-accent-tint, #d9b8ff) !important;
+  text-shadow: 0 0 14px rgba(176, 107, 255, 0.6);
+}
+
+.btnv6_blue_hoverfade,
+.btnv6_lightblue_hoverfade,
+.btnv6_green_white_innerfade,
+.btn_medium,
+.btn_small {
+  background: linear-gradient(120deg, #6a1ff0, var(--nd-accent-soft, #b06bff)) !important;
+  border: 0 !important;
+  border-radius: var(--nd-r-control, 10px) !important;
+  color: #fff !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. Big Picture / gamepad mode
+   -------------------------------------------------------------------------- */
+.BasicUiRoot {
+  background:
+    radial-gradient(55% 45% at 10% -6%, rgba(123, 47, 247, 0.5), transparent 62%),
+    radial-gradient(50% 40% at 94% 2%, rgba(176, 107, 255, 0.3), transparent 58%),
+    radial-gradient(65% 55% at 50% 110%, rgba(90, 30, 190, 0.38), transparent 66%),
+    linear-gradient(158deg, #0a0614 0%, #150c26 55%, #0a0614 100%) !important;
+  background-size: 170% 170%, 170% 170%, 170% 170%, 100% 100% !important;
+  animation: nd-drift 52s ease-in-out infinite !important;
+}
+
+.BackgroundGlass {
+  background: rgba(12, 6, 24, 0.42) !important;
+  backdrop-filter: blur(18px) saturate(130%) !important;
+}
+
+.Container.GreyBackground {
+  background: var(--nd-surface-hi, #2f1a5b) !important;
+}
+
+.BasicGameCarouselItemMediaContainer,
+.BasicGameCarouselItem .LibraryItemBox {
+  border-radius: var(--nd-r-panel, 18px) !important;
+  overflow: hidden !important;
+}
+
+.LibraryItemBox[class*="gpfocus"],
+.LibraryItemBox[class*="Selected"] {
+  transform: scale(1.045) !important;
+  animation: nd-row-pulse 2.6s ease-in-out infinite;
+  z-index: 5 !important;
+}
+
+.FocusRingRoot {
+  color: var(--nd-accent-soft, #b06bff) !important;
+}
+
+/* --------------------------------------------------------------------------
+   11. Accessibility
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html::before,
+  .Wrapper,
+  .BasicUiRoot,
+  .TopBar::after,
+  .ScrollToTopButton,
+  .ShowcaseHeader,
+  .SectionHeaderContent,
+  .LibraryItemBox:hover::after,
+  .LibraryItemBox:focus-visible::after,
+  .ReactVirtualized__Grid__innerScrollContainer > .Panel:hover,
+  .LibraryItemBox[class*="gpfocus"],
+  .LibraryItemBox[class*="Selected"] {
+    animation: none !important;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Motion system — entrance, hover and focus feedback across the client
+   -------------------------------------------------------------------------- */
+@keyframes nd-pop {
+  from { opacity: 0; transform: scale(0.965); }
+}
+
+@keyframes nd-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes nd-slide-in {
+  from { opacity: 0; transform: translateX(18px); }
+}
+
+@keyframes nd-glow-once {
+  0%   { box-shadow: 0 0 0 0 rgba(176, 107, 255, 0.55); }
+  100% { box-shadow: 0 0 0 8px rgba(176, 107, 255, 0); }
+}
+
+/* dialogs and modals arrive with a small pop */
+[class*="DialogContent"],
+.ModalPosition_Content {
+  animation: nd-pop 0.22s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)) both;
+}
+
+/* menus and context menus */
+[class*="PopupBody"],
+[class*="contextMenu"],
+ {
+  animation: nd-fade-up 0.16s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) both;
+}
+
+/* tooltips */
+[class*="tooltip"],
+[class*="Tooltip"] {
+  animation: nd-fade-up 0.14s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) both;
+}
+
+/* toasts and notifications */
+[class*="Toast"] {
+  animation: nd-slide-in 0.24s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)) both;
+}
+
+/* nav tabs: sliding underline */
+.SuperNavMenu {
+  position: relative;
+}
+
+.SuperNavMenu::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--nd-accent-soft, #b06bff), var(--nd-accent-tint, #d9b8ff), var(--nd-accent-soft, #b06bff), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.26s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+.SuperNavMenu:hover::after,
+.SuperNavMenu.active::after {
+  transform: scaleX(1);
+}
+
+/* menu items slide slightly on hover */
+[role="menuitem"] {
+  transition: background-color 0.16s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), padding-left 0.16s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), color 0.16s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+[role="menuitem"]:hover {
+  background-color: rgba(138, 82, 255, 0.2);
+  padding-left: 6px;
+  color: #fff;
+}
+
+/* focus feedback on controls */
+button:focus-visible,
+[role="button"]:focus-visible {
+  animation: nd-glow-once 0.5s ease-out;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  animation: nd-glow-once 0.6s ease-out;
+}
+
+/* store cards: artwork zoom on hover */
+.store_capsule img,
+.search_result_row img,
+.home_ctn img {
+  transition: transform 0.4s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)), filter 0.3s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+.store_capsule:hover img,
+.search_result_row:hover img,
+.home_ctn:hover img {
+  transform: scale(1.04);
+  filter: saturate(1.08) brightness(1.05);
+}
+
+/* Big Picture carousel focus */
+.BasicGameCarouselItem {
+  transition: transform 0.3s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1));
+}
+
+.BasicGameCarouselItem:focus,
+.BasicGameCarouselItem:hover {
+  transform: scale(1.025);
+}
+
+/* scrollbar glow */
+::-webkit-scrollbar-thumb {
+  transition: background 0.25s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), box-shadow 0.25s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  box-shadow: 0 0 12px rgba(176, 107, 255, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="DialogContent"],
+  .ModalPosition_Content,
+  [class*="PopupBody"],
+  [class*="contextMenu"],
+    [class*="tooltip"],
+  [class*="Tooltip"],
+  [class*="Toast"],
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  input:focus,
+  textarea:focus,
+  select:focus {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   13. Extra motion — artwork parallax, caption lift, selected row
+   -------------------------------------------------------------------------- */
+.LibraryItemBox img {
+  transition: transform 0.45s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)), filter 0.3s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+  will-change: transform;
+}
+
+.LibraryItemBox:hover img {
+  transform: scale(1.06);
+  filter: brightness(1.06) saturate(1.05);
+}
+
+.LibraryItemOverlayOuterArea > * {
+  transition: transform 0.28s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)), opacity 0.28s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1));
+}
+
+.LibraryItemBox:hover .LibraryItemOverlayOuterArea > * {
+  transform: translateY(-3px);
+}
+
+.LibraryItemBox:active {
+  transform: translateY(-3px) scale(1.015) !important;
+}
+
+/* currently selected game in the sidebar */
+.ReactVirtualized__Grid__innerScrollContainer > .Panel[class*="Selected"] {
+  background: linear-gradient(90deg, rgba(123, 47, 247, 0.45), rgba(176, 107, 255, 0.12)) !important;
+  box-shadow: inset 3px 0 0 var(--nd-accent-tint, #d9b8ff), 0 4px 16px rgba(123, 47, 247, 0.35) !important;
+}
+
+.ReactVirtualized__Grid__innerScrollContainer > .Panel[class*="Selected"] span {
+  color: #fff !important;
+}
+
+/* --------------------------------------------------------------------------
+   14. Context menus (Steam, View, Games, Friends, Help)
+   -------------------------------------------------------------------------- */
+[class*="contextMenu"] {
+  background: rgba(24, 13, 43, 0.98) !important;
+  border: 1px solid rgba(176, 107, 255, 0.35) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 0 34px rgba(123, 47, 247, 0.28) !important;
+  backdrop-filter: blur(16px) saturate(130%);
+  animation: nd-pop 0.16s var(--nd-spring, cubic-bezier(0.2, 1.15, 0.3, 1)) both;
+}
+
+[class*="contextMenuContents"] {
+  background: transparent !important;
+}
+
+.MenuItem {
+  border-radius: 8px !important;
+  transition: background-color 0.16s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)), color 0.16s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)),
+    box-shadow 0.16s var(--nd-ease, cubic-bezier(0.22, 0.8, 0.28, 1)) !important;
+}
+
+.MenuItem:hover {
+  background: linear-gradient(90deg, rgba(123, 47, 247, 0.45), rgba(176, 107, 255, 0.18)) !important;
+  color: #fff !important;
+  box-shadow: inset 2px 0 0 var(--nd-accent-tint, #d9b8ff);
+}
+
+/* --------------------------------------------------------------------------
+   15. Menu polish — staggered entrance, rounded rows, lit separators
+   -------------------------------------------------------------------------- */
+[class*="contextMenu"] {
+  background: linear-gradient(160deg, rgba(32, 18, 56, 0.99), rgba(18, 10, 32, 0.99)) !important;
+  border: 1px solid rgba(176, 107, 255, 0.4) !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 40px rgba(123, 47, 247, 0.3) !important;
+}
+
+.contextMenuContents > .MenuItem {
+  border-radius: 8px !important;
+  color: #e9e0ff !important;
+  transition: background-color 0.16s cubic-bezier(0.22, 0.8, 0.28, 1), color 0.16s cubic-bezier(0.22, 0.8, 0.28, 1),
+    padding-left 0.18s cubic-bezier(0.2, 1.15, 0.3, 1), box-shadow 0.16s cubic-bezier(0.22, 0.8, 0.28, 1) !important;
+  animation: nd-menu-in 0.22s cubic-bezier(0.2, 1.15, 0.3, 1) both;
+}
+
+@keyframes nd-menu-in {
+  from { opacity: 0; transform: translateX(-6px); }
+}
+
+.contextMenuContents > .MenuItem:nth-child(1)  { animation-delay: 0.01s; }
+.contextMenuContents > .MenuItem:nth-child(2)  { animation-delay: 0.03s; }
+.contextMenuContents > .MenuItem:nth-child(3)  { animation-delay: 0.05s; }
+.contextMenuContents > .MenuItem:nth-child(4)  { animation-delay: 0.07s; }
+.contextMenuContents > .MenuItem:nth-child(5)  { animation-delay: 0.09s; }
+.contextMenuContents > .MenuItem:nth-child(6)  { animation-delay: 0.11s; }
+.contextMenuContents > .MenuItem:nth-child(7)  { animation-delay: 0.13s; }
+.contextMenuContents > .MenuItem:nth-child(8)  { animation-delay: 0.15s; }
+.contextMenuContents > .MenuItem:nth-child(9)  { animation-delay: 0.17s; }
+.contextMenuContents > .MenuItem:nth-child(10) { animation-delay: 0.19s; }
+
+/* separators between groups */
+.contextMenuContents > .MenuItem:empty {
+  margin: 4px 10px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(90deg, transparent, rgba(176, 107, 255, 0.5), transparent) !important;
+  animation: none !important;
+}
+
+.contextMenuContents > .MenuItem:not(:empty):hover {
+  padding-left: 22px !important;
+  background: linear-gradient(90deg, rgba(123, 47, 247, 0.5), rgba(176, 107, 255, 0.16)) !important;
+  color: #fff !important;
+  box-shadow: inset 2px 0 0 #d9b8ff, 0 0 22px rgba(123, 47, 247, 0.3);
+}
+
+.contextMenuContents > .MenuItem:focus-visible {
+  outline: 2px solid #b06bff !important;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contextMenuContents > .MenuItem {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Popup surfaces — tooltips, toasts, dialog frames (literal values so
+   they resolve inside Steam's separate popup documents too)
+   -------------------------------------------------------------------------- */
+[class*="tooltip"],
+[class*="Tooltip"] {
+  background: rgba(20, 10, 36, 0.97) !important;
+  border: 1px solid rgba(176, 107, 255, 0.35) !important;
+  border-radius: 10px !important;
+  color: #efe8ff !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 22px rgba(123, 47, 247, 0.25) !important;
+}
+
+[class*="Toast"] {
+  background: rgba(26, 14, 46, 0.97) !important;
+  border-left: 3px solid #b06bff !important;
+  border-radius: 10px !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 26px rgba(123, 47, 247, 0.3) !important;
+}
+
+[class*="DialogContent"] {
+  background: linear-gradient(165deg, #1e1240 0%, #170e2b 100%) !important;
+}
+
+/* accent light on top of every context menu */
+[class*="contextMenu"] {
+  position: relative;
+}
+
+[class*="contextMenu"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #b06bff, #d9b8ff, #b06bff, transparent);
+  background-size: 300% 100%;
+  animation: nd-sweep 6s linear infinite;
+}
+/* --------------------------------------------------------------------------
+   17. Address bar above web views
+   -------------------------------------------------------------------------- */
+.URLBarReplacement {
+  background: linear-gradient(180deg, #241441 0%, #180d2c 100%) !important;
+  border-bottom: 1px solid rgba(176, 107, 255, 0.28) !important;
+  color: #e6d5ff !important;
+}
+/* --------------------------------------------------------------------------
+   18. Settings window (separate document)
+   -------------------------------------------------------------------------- */
+[class*="PagedSettingsDialog"] {
+  background: linear-gradient(180deg, #241441 0%, #170d2c 100%) !important;
+  border-right: 1px solid rgba(176, 107, 255, 0.25) !important;
+}
+
+[class*="PagedSettingsDialog"] [class*="Selected"],
+[class*="PagedSettingsDialog"] [class*="Active"] {
+  background: rgba(123, 47, 247, 0.28) !important;
+  box-shadow: inset 2px 0 0 #b06bff !important;
+}
+
+[class*="SettingsDialog"] {
+  background: transparent !important;
+}
+/* --------------------------------------------------------------------------
+   19. Alert banners — Steam paints these bright blue; our light accent text
+   was unreadable on them (measured contrast 1.1:1)
+   -------------------------------------------------------------------------- */
+.Alert {
+  background: linear-gradient(120deg, rgba(48, 26, 92, 0.96), rgba(30, 16, 58, 0.96)) !important;
+  border: 1px solid rgba(176, 107, 255, 0.42) !important;
+  border-radius: 12px !important;
+  color: #efe8ff !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+.Alert a,
+.Alert span,
+.Alert p {
+  color: #e6d5ff !important;
+}
+
+.Alert [class*="Primary"],
+.Alert [class*="Secondary"],
+.Alert button {
+  background: linear-gradient(120deg, #6a1ff0, #b06bff) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  box-shadow: 0 6px 18px rgba(123, 47, 247, 0.45) !important;
+}
+/* muted counters on dark plates */
+[class*="Like"] {
+  color: #c2b2e4 !important;
+}

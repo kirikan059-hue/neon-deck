@@ -1,0 +1,9 @@
+{
+  "name": "Neon Deck",
+  "author": "Neon Deck contributors",
+  "description": "Violet-black gradient theme for the Steam client: animated aurora canvas, glass chrome, glowing focus rings, springy game cards and a gamepad-inspired layout. Built for Millennium.",
+  "version": "1.1.0",
+  "tags": ["Dark", "Purple", "Animated", "Gamepad", "Glass"],
+  "Steam-WebKit": "webkit.css",
+  "UseDefaultPatches": true
+}
